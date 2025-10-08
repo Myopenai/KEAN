@@ -1,0 +1,28 @@
+{
+  "name": "KEAN Spaceship",
+  "short_name": "KEAN",
+  "description": "Grenzüberschreitende Regionalplattform - Kleve · Emmerich · Arnhem · Nijmegen",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#667eea",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "utilities", "productivity"],
+  "lang": "de-DE",
+  "dir": "ltr"
+}
+

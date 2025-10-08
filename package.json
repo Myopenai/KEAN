@@ -1,0 +1,62 @@
+{
+  "name": "kean-spaceship-pro",
+  "version": "2.0.0",
+  "description": "KEAN Spaceship – Grenzüberschreitende Regionalplattform",
+  "scripts": {
+    "dev": "wrangler pages dev public --port 8080",
+    "build": "bash scripts/build-web-shell.sh",
+    "deploy": "wrangler pages deploy public",
+    "deploy:production": "wrangler pages deploy public --branch main",
+    "worker:dev": "wrangler dev workers/edge-api.js",
+    "worker:deploy": "wrangler deploy",
+    "cf:login": "wrangler login",
+    "cf:tail": "wrangler tail",
+    "cf:kv:create": "wrangler kv:namespace create CACHE",
+    "cf:d1:create": "wrangler d1 create kean-edge-db",
+    "cf:d1:migrate": "wrangler d1 execute kean-edge-db --file=./workers/schema.sql",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "jest --coverage",
+    "test:unit:watch": "jest --watch",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "test:a11y": "playwright test e2e/accessibility.spec.ts",
+    "test:coverage": "jest --coverage --coverageReporters=html",
+    "test:ci": "jest --ci --coverage --maxWorkers=2",
+    "lint": "eslint . --ext .ts,.tsx",
+    "lint:fix": "eslint . --ext .ts,.tsx --fix",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR-USERNAME/kean-spaceship-pro"
+  },
+  "keywords": [
+    "cloudflare",
+    "workers",
+    "regional-platform",
+    "kean",
+    "cross-border",
+    "innovation"
+  ],
+  "author": "KEAN Initiative",
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^4.42.1",
+    "@playwright/test": "^1.40.0",
+    "@testing-library/jest-dom": "^6.1.5",
+    "@testing-library/react": "^14.1.2",
+    "@testing-library/user-event": "^14.5.1",
+    "@types/jest": "^29.5.11",
+    "@axe-core/playwright": "^4.8.3",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "@swc/jest": "^0.2.29",
+    "identity-obj-proxy": "^3.0.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.1.1"
+  }
+}
+
+

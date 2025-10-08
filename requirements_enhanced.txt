@@ -1,0 +1,35 @@
+# KEAN Spaceship – Enhanced Edition
+# FastAPI Backend + Streamlit UI mit Kalender, Livefeed, Upload
+
+# Core
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+
+# Data & Search
+pandas==2.1.4
+openpyxl==3.1.2  # Excel support
+rapidfuzz==3.6.1  # Fuzzy search
+python-multipart==0.0.6  # File uploads
+
+# OpenAI (optional)
+openai==1.10.0
+
+# Streamlit UI
+streamlit==1.30.0
+
+# WebSocket
+websockets==12.0
+
+# Geo
+geopy==2.4.1
+
+# Utils
+python-dotenv==1.0.0
+requests==2.31.0
+
+# Development
+pytest==7.4.4
+httpx==0.26.0  # FastAPI testing
+
+

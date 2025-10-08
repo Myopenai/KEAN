@@ -1,0 +1,176 @@
+# ========================================
+# KEAN Spaceship - Render.com Configuration
+# 100% FREE Tier (750 hours/month = 24/7)
+# ========================================
+
+services:
+  # FastAPI Backend
+  - type: web
+    name: kean-api
+    runtime: python3
+    plan: free  # ✅ FREE Forever!
+    region: frankfurt  # Näher zu DE/NL
+    branch: main
+    
+    # Build Configuration
+    buildCommand: |
+      pip install --upgrade pip
+      pip install -r requirements.txt
+      pip install -r requirements_enhanced.txt
+    
+    # Start Command
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    
+    # Health Check
+    healthCheckPath: /health
+    
+    # Environment Variables
+    envVars:
+      # Python
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      
+      - key: PYTHONUNBUFFERED
+        value: 1
+      
+      # Database (from Supabase)
+      - key: DATABASE_URL
+        sync: false  # Set manually in Dashboard
+      
+      # JWT Auth
+      - key: JWT_SECRET
+        generateValue: true  # Auto-generate secure secret
+      
+      - key: JWT_ALGORITHM
+        value: HS256
+      
+      - key: JWT_EXPIRE_MINUTES
+        value: 1440  # 24 hours
+      
+      # 2FA
+      - key: TOTP_ISSUER
+        value: KEAN Spaceship
+      
+      # CORS
+      - key: CORS_ORIGINS
+        value: https://kean-spaceship.pages.dev,https://kean.example.com
+      
+      # Cloudflare R2 Storage
+      - key: S3_ENDPOINT
+        sync: false  # Set manually
+      
+      - key: S3_ACCESS_KEY
+        sync: false
+      
+      - key: S3_SECRET_KEY
+        sync: false
+      
+      - key: S3_BUCKET
+        value: kean-products
+      
+      # Payments (Test Mode = FREE)
+      - key: STRIPE_SECRET_KEY
+        sync: false  # sk_test_... = FREE forever!
+      
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      
+      - key: MOLLIE_API_KEY
+        sync: false  # test_... = FREE forever!
+      
+      - key: MOLLIE_WEBHOOK_URL
+        value: https://kean-api.onrender.com/payments/mollie/webhook
+      
+      # E-Mail (Resend = FREE 3k/month)
+      - key: RESEND_API_KEY
+        sync: false
+      
+      - key: EMAIL_FROM
+        value: KEAN <noreply@kean.example>
+      
+      # Web Push (VAPID)
+      - key: VAPID_PUBLIC_KEY
+        sync: false  # Generate with py_vapid
+      
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      
+      - key: VAPID_SUBJECT
+        value: mailto:admin@kean.example
+      
+      # Analytics
+      - key: PLAUSIBLE_DOMAIN
+        value: kean.example
+      
+      # Environment
+      - key: ENVIRONMENT
+        value: production
+      
+      - key: DEBUG
+        value: false
+    
+    # Auto-Deploy
+    autoDeploy: true
+    
+    # Notifications
+    notifyOnFail: email
+
+# ========================================
+# Databases (use Supabase instead)
+# ========================================
+# databases:
+#   - name: kean-postgres
+#     plan: free
+#     databaseName: kean
+#     user: kean
+
+# ========================================
+# Cron Jobs (Keep-Alive - use cron-job.org instead)
+# ========================================
+# Note: Render Free tier doesn't support cron jobs
+# Use external service: https://cron-job.org
+# URL: https://kean-api.onrender.com/health
+# Interval: Every 10 minutes
+
+# ========================================
+# Notes
+# ========================================
+# 1. FREE Tier Limits:
+#    - 750 hours/month (enough for 24/7)
+#    - 512 MB RAM
+#    - Shared CPU
+#    - Auto-sleep after 15 min inactivity
+#
+# 2. To prevent sleep:
+#    - Use cron-job.org (FREE)
+#    - Or UptimeRobot (FREE)
+#    - Ping /health every 10 minutes
+#
+# 3. Database:
+#    - Use Supabase (FREE 500 MB)
+#    - Don't use Render's PostgreSQL (not free)
+#
+# 4. Environment Variables:
+#    - Set sensitive values in Dashboard
+#    - Don't commit secrets to git!
+#
+# 5. Custom Domain (optional):
+#    - Settings → Custom Domain
+#    - Add CNAME: kean-api.example.com → kean-api.onrender.com
+#
+# 6. SSL:
+#    - Automatic Let's Encrypt
+#    - Always HTTPS
+#
+# 7. Logs:
+#    - Dashboard → Logs
+#    - Or: render logs
+#
+# 8. Deployment:
+#    - Auto-deploy on git push
+#    - Or manual: render deploy
+
+

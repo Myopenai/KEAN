@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KEAN Deployment Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .subtitle {
+      color: #666;
+      margin-bottom: 2rem;
+      font-size: 1.1rem;
+    }
+    
+    .progress-bar {
+      background: #f0f0f0;
+      height: 8px;
+      border-radius: 10px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      height: 100%;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    
+    .step {
+      background: #f8f9fa;
+      border-left: 4px solid #ddd;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+    
+    .step.active {
+      border-left-color: #667eea;
+      background: #f0f4ff;
+    }
+    
+    .step.completed {
+      border-left-color: #10b981;
+      background: #f0fdf4;
+    }
+    
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    
+    .step-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ddd;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+    
+    .step.active .step-number {
+      background: #667eea;
+    }
+    
+    .step.completed .step-number::before {
+      content: '✓';
+      background: #10b981;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .step-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .step-content {
+      margin-left: 56px;
+    }
+    
+    .code-block {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 1rem;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+      position: relative;
+    }
+    
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.75rem;
+    }
+    
+    .copy-btn:hover {
+      background: #5568d3;
+    }
+    
+    .btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 1rem;
+      transition: all 0.3s;
+    }
+    
+    .btn:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-success {
+      background: #10b981;
+    }
+    
+    .btn-success:hover {
+      background: #059669;
+    }
+    
+    .info-box {
+      background: #eff6ff;
+      border-left: 4px solid #3b82f6;
+      padding: 1rem;
+      border-radius: 4px;
+      margin: 1rem 0;
+    }
+    
+    .warning-box {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 1rem;
+      border-radius: 4px;
+      margin: 1rem 0;
+    }
+    
+    .success-box {
+      background: #f0fdf4;
+      border-left: 4px solid #10b981;
+      padding: 1rem;
+      border-radius: 4px;
+      margin: 1rem 0;
+    }
+    
+    .url-display {
+      background: #f8f9fa;
+      padding: 1rem;
+      border-radius: 8px;
+      font-family: monospace;
+      margin: 1rem 0;
+      border: 2px dashed #667eea;
+      text-align: center;
+      font-size: 1.1rem;
+      color: #667eea;
+      font-weight: 600;
+    }
+    
+    input[type="text"] {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin: 0.5rem 0;
+    }
+    
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .checklist {
+      list-style: none;
+      margin: 1rem 0;
+    }
+    
+    .checklist li {
+      padding: 0.5rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .checklist li::before {
+      content: '☐';
+      font-size: 1.5rem;
+      color: #ddd;
+    }
+    
+    .checklist li.checked::before {
+      content: '✓';
+      color: #10b981;
+    }
+    
+    .cost-summary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin: 2rem 0;
+      text-align: center;
+    }
+    
+    .cost-summary h2 {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🛸 KEAN Spaceship</h1>
+    <p class="subtitle">100% Kostenloses Deployment • €0/Monat • Keine Kreditkarte</p>
+    
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress"></div>
+    </div>
+    
+    <!-- Step 1: Supabase -->
+    <div class="step active" id="step1">
+      <div class="step-header">
+        <div class="step-number">1</div>
+        <div class="step-title">🗄️ Supabase Database Setup</div>
+      </div>
+      <div class="step-content">
+        <p><strong>Kostenlos:</strong> 500 MB PostgreSQL + Auth + Storage</p>
+        
+        <div class="info-box">
+          <strong>📋 Anleitung:</strong>
+          <ol style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li>Öffne <a href="https://supabase.com/dashboard" target="_blank">Supabase Dashboard</a></li>
+            <li>Klicke "New project" (ohne Anmeldung möglich!)</li>
+            <li>Erstelle Projekt:
+              <ul style="margin-left: 1rem;">
+                <li>Name: <code>kean-spaceship</code></li>
+                <li>Database Password: <strong>[GENERIEREN & SPEICHERN!]</strong></li>
+                <li>Region: Europe West (Frankfurt)</li>
+              </ul>
+            </li>
+            <li>Klicke "Create new project"</li>
+            <li>Warte ~2 Minuten</li>
+          </ol>
+        </div>
+        
+        <button class="btn" onclick="openSupabase()">🚀 Supabase öffnen</button>
+        <button class="btn btn-success" onclick="completeStep(1)" style="margin-left: 1rem;">✓ Projekt erstellt</button>
+      </div>
+    </div>
+
+    <!-- Step 2: SQL Schema -->
+    <div class="step" id="step2">
+      <div class="step-header">
+        <div class="step-number">2</div>
+        <div class="step-title">📝 SQL Schema ausführen</div>
+      </div>
+      <div class="step-content">
+        <p><strong>Erstelle 10 Tables + Indices</strong></p>
+        
+        <div class="info-box">
+          <strong>📋 Anleitung:</strong>
+          <ol style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li>In Supabase Dashboard → <strong>SQL Editor</strong></li>
+            <li>Klicke "New query"</li>
+            <li>Öffne lokale Datei: <code>supabase-setup.sql</code></li>
+            <li>Kopiere <strong>GESAMTEN Inhalt</strong> (Strg+A, Strg+C)</li>
+            <li>Paste in SQL Editor (Strg+V)</li>
+            <li>Klicke <strong>"Run"</strong> (unten rechts)</li>
+            <li>Warte auf: ✅ Success Message</li>
+          </ol>
+        </div>
+        
+        <button class="btn" onclick="openFile('supabase-setup.sql')">📂 SQL-File öffnen</button>
+        <button class="btn btn-success" onclick="completeStep(2)" style="margin-left: 1rem;">✓ SQL ausgeführt</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Connection String -->
+    <div class="step" id="step3">
+      <div class="step-header">
+        <div class="step-number">3</div>
+        <div class="step-title">🔗 Database Connection String</div>
+      </div>
+      <div class="step-content">
+        <p><strong>Kopiere deine Datenbank-URL</strong></p>
+        
+        <div class="info-box">
+          <strong>📋 Anleitung:</strong>
+          <ol style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li>Supabase Dashboard → <strong>Settings</strong> → <strong>Database</strong></li>
+            <li>Scrolle zu: <strong>Connection string</strong></li>
+            <li>Wähle Tab: <strong>URI</strong></li>
+            <li>Kopiere String (beginnt mit <code>postgresql://...</code>)</li>
+            <li>Ersetze <code>[YOUR-PASSWORD]</code> mit deinem Passwort</li>
+          </ol>
+        </div>
+        
+        <label><strong>Paste hier:</strong></label>
+        <input type="text" id="database-url" placeholder="postgresql://postgres:PASSWORD@db.abc123.supabase.co:5432/postgres">
+        
+        <button class="btn" onclick="saveDBUrl()">💾 Speichern</button>
+        <button class="btn btn-success" onclick="completeStep(3)" style="margin-left: 1rem;">✓ URL gespeichert</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Render.com -->
+    <div class="step" id="step4">
+      <div class="step-header">
+        <div class="step-number">4</div>
+        <div class="step-title">🔥 Render.com Backend</div>
+      </div>
+      <div class="step-content">
+        <p><strong>Kostenlos:</strong> 750h/Monat = 24/7</p>
+        
+        <div class="info-box">
+          <strong>📋 Anleitung:</strong>
+          <ol style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li>Öffne <a href="https://render.com/register" target="_blank">Render.com</a></li>
+            <li>Sign up mit <strong>GitHub</strong> (keine Kreditkarte!)</li>
+            <li>Dashboard → <strong>"New +"</strong> → <strong>"Web Service"</strong></li>
+            <li>Klicke "Connect Repository"</li>
+            <li>Wähle dein KEAN Repository</li>
+            <li>Configuration:
+              <ul style="margin-left: 1rem;">
+                <li>Name: <code>kean-api</code></li>
+                <li>Runtime: <code>Python 3</code></li>
+                <li>Region: <code>Frankfurt</code></li>
+                <li>Branch: <code>main</code></li>
+                <li>Build Command: <code>pip install -r requirements.txt</code></li>
+                <li>Start Command: <code>uvicorn api.main:app --host 0.0.0.0 --port $PORT</code></li>
+                <li>Instance Type: <strong>FREE</strong> ✅</li>
+              </ul>
+            </li>
+          </ol>
+        </div>
+        
+        <div class="warning-box">
+          <strong>⚠️ WICHTIG: Environment Variables</strong>
+          <p style="margin-top: 0.5rem;">Klicke "Advanced" → Environment Variables hinzufügen:</p>
+        </div>
+        
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyEnvVars()">📋 Copy</button>
+DATABASE_URL=<span id="db-url-display">postgresql://postgres:PASSWORD@...</span>
+JWT_SECRET=<span id="jwt-secret-display">[wird generiert]</span>
+JWT_ALGORITHM=HS256
+JWT_EXPIRE_MINUTES=1440
+TOTP_ISSUER=KEAN Spaceship
+CORS_ORIGINS=https://kean-spaceship.pages.dev
+STRIPE_SECRET_KEY=sk_test_...
+MOLLIE_API_KEY=test_...
+PYTHON_VERSION=3.11.0
+PYTHONUNBUFFERED=1
+ENVIRONMENT=production
+DEBUG=false
+        </div>
+        
+        <button class="btn" onclick="generateJWT()">🔐 JWT Secret generieren</button>
+        <button class="btn" onclick="openRender()">🚀 Render.com öffnen</button>
+        
+        <div style="margin-top: 1rem;">
+          <label><strong>Backend URL (nach Deploy):</strong></label>
+          <input type="text" id="backend-url" placeholder="https://kean-api.onrender.com">
+          <button class="btn" onclick="saveBackendUrl()">💾 Speichern</button>
+        </div>
+        
+        <button class="btn btn-success" onclick="completeStep(4)" style="margin-top: 1rem;">✓ Backend deployed</button>
+      </div>
+    </div>
+
+    <!-- Step 5: Cloudflare Pages -->
+    <div class="step" id="step5">
+      <div class="step-header">
+        <div class="step-number">5</div>
+        <div class="step-title">☁️ Cloudflare Pages Frontend</div>
+      </div>
+      <div class="step-content">
+        <p><strong>Kostenlos:</strong> Unbegrenzte Requests</p>
+        
+        <div class="info-box">
+          <strong>📋 Anleitung:</strong>
+          <ol style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li>Öffne Terminal/PowerShell in deinem Projekt-Ordner</li>
+            <li>Führe aus:</li>
+          </ol>
+        </div>
+        
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode('cf-login')">📋 Copy</button>
+npx wrangler login
+        </div>
+        
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode('cf-deploy')">📋 Copy</button>
+npx wrangler pages deploy public --project-name=kean-spaceship
+        </div>
+        
+        <div class="success-box">
+          <strong>✅ Erfolgreich wenn du siehst:</strong>
+          <pre style="margin-top: 0.5rem;">✨ Success! Uploaded...
+✅ Deployment complete!
+🌎 https://kean-spaceship.pages.dev</pre>
+        </div>
+        
+        <button class="btn btn-success" onclick="completeStep(5)">✓ Frontend deployed</button>
+      </div>
+    </div>
+
+    <!-- Step 6: Connect -->
+    <div class="step" id="step6">
+      <div class="step-header">
+        <div class="step-number">6</div>
+        <div class="step-title">🔗 Frontend & Backend verbinden</div>
+      </div>
+      <div class="step-content">
+        <p><strong>API-URL im Frontend konfigurieren</strong></p>
+        
+        <div class="info-box">
+          <strong>📋 Anleitung:</strong>
+          <ol style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li>Cloudflare Dashboard → <strong>Pages</strong></li>
+            <li>Öffne Projekt: <strong>kean-spaceship</strong></li>
+            <li>Klicke <strong>Settings</strong> → <strong>Environment variables</strong></li>
+            <li>Klicke "Add variable"</li>
+            <li>Production:
+              <ul style="margin-left: 1rem;">
+                <li>Name: <code>API_BASE</code></li>
+                <li>Value: <code id="backend-url-display">https://kean-api.onrender.com</code></li>
+              </ul>
+            </li>
+            <li>Klicke <strong>"Save"</strong></li>
+            <li>Automatic Redeploy startet</li>
+          </ol>
+        </div>
+        
+        <button class="btn" onclick="openCloudflare()">☁️ Cloudflare öffnen</button>
+        <button class="btn btn-success" onclick="completeStep(6)" style="margin-left: 1rem;">✓ Verbunden</button>
+      </div>
+    </div>
+
+    <!-- Step 7: Keep-Alive -->
+    <div class="step" id="step7">
+      <div class="step-header">
+        <div class="step-number">7</div>
+        <div class="step-title">⏰ Keep-Alive Setup</div>
+      </div>
+      <div class="step-content">
+        <p><strong>Backend 24/7 aktiv halten</strong></p>
+        
+        <div class="warning-box">
+          <strong>⚠️ Problem:</strong> Render FREE schläft nach 15 Min<br>
+          <strong>✅ Lösung:</strong> Cron-Job weckt alle 10 Min auf (auch kostenlos!)
+        </div>
+        
+        <div class="info-box">
+          <strong>📋 Anleitung:</strong>
+          <ol style="margin-left: 1.5rem; margin-top: 0.5rem;">
+            <li>Öffne <a href="https://cron-job.org/en/" target="_blank">Cron-Job.org</a></li>
+            <li>Sign up (E-Mail, kostenlos)</li>
+            <li>Dashboard → <strong>"Create cronjob"</strong></li>
+            <li>Configuration:
+              <ul style="margin-left: 1rem;">
+                <li>Title: <code>KEAN Keep-Alive</code></li>
+                <li>URL: <code id="health-url-display">https://kean-api.onrender.com/health</code></li>
+                <li>Execution schedule: <strong>Every 10 minutes</strong></li>
+                <li>Enabled: ✅</li>
+              </ul>
+            </li>
+            <li>Klicke <strong>"Save"</strong></li>
+          </ol>
+        </div>
+        
+        <button class="btn" onclick="openCronJob()">⏰ Cron-Job.org öffnen</button>
+        <button class="btn btn-success" onclick="completeStep(7)" style="margin-left: 1rem;">✓ Cron-Job aktiv</button>
+      </div>
+    </div>
+
+    <!-- Step 8: Verification -->
+    <div class="step" id="step8">
+      <div class="step-header">
+        <div class="step-number">8</div>
+        <div class="step-title">🧪 Testing & Verification</div>
+      </div>
+      <div class="step-content">
+        <p><strong>Teste ob alles funktioniert</strong></p>
+        
+        <div class="success-box">
+          <strong>✅ Checklist:</strong>
+          <ul class="checklist" style="margin-top: 0.5rem;">
+            <li id="check-backend">Backend erreichbar</li>
+            <li id="check-frontend">Frontend lädt</li>
+            <li id="check-db">Database connected</li>
+            <li id="check-auth">Auth funktioniert</li>
+          </ul>
+        </div>
+        
+        <button class="btn" onclick="testBackend()">🔍 Backend testen</button>
+        <button class="btn" onclick="testFrontend()" style="margin-left: 0.5rem;">🔍 Frontend testen</button>
+        <button class="btn btn-success" onclick="completeStep(8)" style="margin-left: 1rem;">✓ Alles funktioniert</button>
+      </div>
+    </div>
+
+    <!-- Success Screen -->
+    <div class="step hidden" id="success-screen">
+      <div style="text-align: center; padding: 2rem;">
+        <h2 style="font-size: 3rem; margin-bottom: 1rem;">🎉 ERFOLG!</h2>
+        <p style="font-size: 1.3rem; color: #666; margin-bottom: 2rem;">
+          KEAN Spaceship ist LIVE!
+        </p>
+        
+        <div class="cost-summary">
+          <h2>€0/Monat</h2>
+          <p>Keine Kreditkarte. Keine Tricks. Einfach kostenlos.</p>
+        </div>
+        
+        <div style="background: #f8f9fa; padding: 2rem; border-radius: 12px; margin: 2rem 0; text-align: left;">
+          <h3 style="margin-bottom: 1rem;">📱 Deine URLs:</h3>
+          
+          <div class="url-display">
+            🌐 Frontend: <a href="https://kean-spaceship.pages.dev" target="_blank">https://kean-spaceship.pages.dev</a>
+          </div>
+          
+          <div class="url-display">
+            🔧 API: <a href="" id="final-backend-url" target="_blank">https://kean-api.onrender.com/docs</a>
+          </div>
+        </div>
+        
+        <h3 style="margin-bottom: 1rem;">🚀 Nächste Schritte:</h3>
+        <ul style="text-align: left; margin-left: 2rem; line-height: 2;">
+          <li>✅ Teste deine App (klicke Frontend-Link oben)</li>
+          <li>✅ API Docs ansehen (klicke API-Link oben)</li>
+          <li>📱 Mobile App testen (Expo)</li>
+          <li>💳 Payments aktivieren (Stripe/Mollie Keys)</li>
+          <li>📧 E-Mail Setup (Resend)</li>
+          <li>🪣 Storage aktivieren (R2)</li>
+        </ul>
+        
+        <button class="btn" onclick="openDocs()" style="margin-top: 2rem; font-size: 1.1rem; padding: 1rem 2rem;">
+          📖 Vollständige Dokumentation öffnen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let completedSteps = 0;
+    const totalSteps = 8;
+    let savedData = {
+      databaseUrl: '',
+      backendUrl: 'https://kean-api.onrender.com',
+      jwtSecret: ''
+    };
+
+    function updateProgress() {
+      const progress = (completedSteps / totalSteps) * 100;
+      document.getElementById('progress').style.width = progress + '%';
+    }
+
+    function completeStep(stepNum) {
+      const step = document.getElementById('step' + stepNum);
+      step.classList.remove('active');
+      step.classList.add('completed');
+      
+      completedSteps = stepNum;
+      updateProgress();
+      
+      // Activate next step
+      if (stepNum < totalSteps) {
+        const nextStep = document.getElementById('step' + (stepNum + 1));
+        nextStep.classList.add('active');
+        nextStep.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        // Show success screen
+        document.getElementById('step8').classList.add('hidden');
+        document.getElementById('success-screen').classList.remove('hidden');
+        document.getElementById('success-screen').scrollIntoView({ behavior: 'smooth' });
+        
+        // Update final URLs
+        document.getElementById('final-backend-url').href = savedData.backendUrl + '/docs';
+        document.getElementById('final-backend-url').textContent = savedData.backendUrl + '/docs';
+      }
+    }
+
+    function openSupabase() {
+      window.open('https://supabase.com/dashboard', '_blank');
+    }
+
+    function openRender() {
+      window.open('https://render.com/register', '_blank');
+    }
+
+    function openCloudflare() {
+      window.open('https://dash.cloudflare.com', '_blank');
+    }
+
+    function openCronJob() {
+      window.open('https://cron-job.org/en/', '_blank');
+    }
+
+    function openFile(filename) {
+      alert('📂 Öffne Datei: ' + filename + '\n\nDu findest sie in deinem Projekt-Ordner.\n\nKopiere den GESAMTEN Inhalt (Strg+A, Strg+C) und paste in Supabase SQL Editor.');
+    }
+
+    function saveDBUrl() {
+      const url = document.getElementById('database-url').value;
+      if (url && url.startsWith('postgresql://')) {
+        savedData.databaseUrl = url;
+        document.getElementById('db-url-display').textContent = url.substring(0, 50) + '...';
+        alert('✅ Database URL gespeichert!');
+      } else {
+        alert('❌ Ungültige URL. Muss beginnen mit: postgresql://');
+      }
+    }
+
+    function generateJWT() {
+      // Generate random hex string (client-side)
+      const array = new Uint8Array(32);
+      crypto.getRandomValues(array);
+      const secret = Array.from(array).map(b => b.toString(16).padStart(2, '0')).join('');
+      
+      savedData.jwtSecret = secret;
+      document.getElementById('jwt-secret-display').textContent = secret.substring(0, 20) + '...';
+      
+      // Copy to clipboard
+      navigator.clipboard.writeText(secret).then(() => {
+        alert('✅ JWT Secret generiert & in Zwischenablage kopiert!\n\n' + secret + '\n\nPaste in Render Environment Variables!');
+      });
+    }
+
+    function saveBackendUrl() {
+      const url = document.getElementById('backend-url').value;
+      if (url && url.startsWith('https://')) {
+        savedData.backendUrl = url;
+        document.getElementById('backend-url-display').textContent = url;
+        document.getElementById('health-url-display').textContent = url + '/health';
+        alert('✅ Backend URL gespeichert!');
+      } else {
+        alert('❌ Ungültige URL. Muss beginnen mit: https://');
+      }
+    }
+
+    function copyEnvVars() {
+      const envVars = `DATABASE_URL=${savedData.databaseUrl}
+JWT_SECRET=${savedData.jwtSecret || '[generiere mit Button unten]'}
+JWT_ALGORITHM=HS256
+JWT_EXPIRE_MINUTES=1440
+TOTP_ISSUER=KEAN Spaceship
+CORS_ORIGINS=https://kean-spaceship.pages.dev
+STRIPE_SECRET_KEY=sk_test_...
+MOLLIE_API_KEY=test_...
+PYTHON_VERSION=3.11.0
+PYTHONUNBUFFERED=1
+ENVIRONMENT=production
+DEBUG=false`;
+      
+      navigator.clipboard.writeText(envVars).then(() => {
+        alert('✅ Environment Variables kopiert!\n\nPaste in Render.com → Advanced → Environment Variables');
+      });
+    }
+
+    function copyCode(id) {
+      let text = '';
+      if (id === 'cf-login') text = 'npx wrangler login';
+      if (id === 'cf-deploy') text = 'npx wrangler pages deploy public --project-name=kean-spaceship';
+      
+      navigator.clipboard.writeText(text).then(() => {
+        alert('✅ Kopiert! Paste in Terminal/PowerShell.');
+      });
+    }
+
+    async function testBackend() {
+      const url = savedData.backendUrl || 'https://kean-api.onrender.com';
+      
+      try {
+        const response = await fetch(url + '/health');
+        if (response.ok) {
+          document.getElementById('check-backend').classList.add('checked');
+          alert('✅ Backend ist online!\n\n' + JSON.stringify(await response.json(), null, 2));
+        } else {
+          alert('⚠️ Backend antwortet, aber Status: ' + response.status);
+        }
+      } catch (e) {
+        alert('❌ Backend nicht erreichbar.\n\nWarte 1-2 Minuten nach Deploy oder prüfe URL.');
+      }
+    }
+
+    function testFrontend() {
+      window.open('https://kean-spaceship.pages.dev', '_blank');
+      setTimeout(() => {
+        if (confirm('Frontend geladen? Siehst du "🛸 KEAN Spaceship"?')) {
+          document.getElementById('check-frontend').classList.add('checked');
+        }
+      }, 2000);
+    }
+
+    function openDocs() {
+      alert('📖 Öffne DEPLOY-GUIDE-FREE.md in deinem Projekt-Ordner für vollständige Dokumentation!');
+    }
+
+    // Auto-save to localStorage
+    window.addEventListener('beforeunload', () => {
+      localStorage.setItem('kean-deployment', JSON.stringify(savedData));
+    });
+
+    // Load from localStorage
+    window.addEventListener('load', () => {
+      const saved = localStorage.getItem('kean-deployment');
+      if (saved) {
+        savedData = JSON.parse(saved);
+        if (savedData.databaseUrl) {
+          document.getElementById('database-url').value = savedData.databaseUrl;
+        }
+        if (savedData.backendUrl) {
+          document.getElementById('backend-url').value = savedData.backendUrl;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+

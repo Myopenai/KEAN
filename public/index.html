@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="KEAN Spaceship – Grenzüberschreitende Regionalplattform">
+  <title>KEAN Spaceship 🛸</title>
+  
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#6366f1">
+  
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icons/icon-512.png">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="/static/css/styles.css">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading" class="loading-screen">
+    <div class="spinner"></div>
+    <p>🛸 KEAN Spaceship lädt...</p>
+  </div>
+
+  <!-- App Container -->
+  <div id="app" style="display: none;">
+    <!-- Header -->
+    <header class="header">
+      <div class="container">
+        <div class="header-content">
+          <div class="logo">
+            <span class="logo-icon">🛸</span>
+            <span class="logo-text">KEAN Spaceship</span>
+          </div>
+          
+          <nav class="nav">
+            <a href="#home" class="nav-link active">Home</a>
+            <a href="#companies" class="nav-link">Unternehmen</a>
+            <a href="#events" class="nav-link">Events</a>
+            <a href="#map" class="nav-link">Karte</a>
+          </nav>
+          
+          <div class="actions">
+            <button id="notifications-btn" class="btn btn-outline">
+              <span id="notif-icon">🔔</span>
+              <span id="notif-text">Benachrichtigungen</span>
+            </button>
+            <button id="auth-btn" class="btn btn-primary">Login</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="container">
+        <!-- Hero -->
+        <section id="home" class="hero">
+          <h1 class="hero-title">Gemeinsam über Grenzen 🌍</h1>
+          <p class="hero-subtitle">
+            KEAN verbindet Kleve · Emmerich · Arnhem · Nijmegen als Quadrant für Innovation.
+          </p>
+          
+          <!-- Live Stats -->
+          <div class="stats">
+            <div class="stat-card">
+              <div class="stat-value" id="stat-companies">120</div>
+              <div class="stat-label">Unternehmen</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-events">60</div>
+              <div class="stat-label">Events</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-users">2.4k</div>
+              <div class="stat-label">Nutzer</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Livefeed -->
+        <section class="livefeed">
+          <div class="section-header">
+            <h2>🛸 24/7 Space-Scan – Live</h2>
+            <button id="livefeed-toggle" class="btn btn-sm">▶️ Start</button>
+          </div>
+          
+          <div id="livefeed-container" class="livefeed-container">
+            <p class="placeholder">⏳ Warte auf erste Nachricht...</p>
+          </div>
+        </section>
+
+        <!-- Companies & Events Tabs -->
+        <section class="tabs-section">
+          <div class="tabs">
+            <button class="tab active" data-tab="companies">🏢 Unternehmen</button>
+            <button class="tab" data-tab="events">📅 Events</button>
+            <button class="tab" data-tab="map">🗺️ Karte</button>
+          </div>
+          
+          <div class="tab-content">
+            <!-- Companies -->
+            <div id="companies-tab" class="tab-pane active">
+              <div class="search-bar">
+                <input type="text" id="company-search" placeholder="🔍 Unternehmen suchen...">
+                <select id="company-sector">
+                  <option value="">Alle Branchen</option>
+                  <option value="cleantech">Cleantech</option>
+                  <option value="handwerk">Handwerk</option>
+                  <option value="logistik">Logistik</option>
+                </select>
+              </div>
+              
+              <div id="companies-grid" class="grid">
+                <!-- Dynamisch gefüllt -->
+              </div>
+            </div>
+
+            <!-- Events -->
+            <div id="events-tab" class="tab-pane">
+              <div class="search-bar">
+                <input type="text" id="event-search" placeholder="🔍 Events suchen...">
+                <select id="event-category">
+                  <option value="">Alle Kategorien</option>
+                  <option value="networking">Networking</option>
+                  <option value="conference">Conference</option>
+                  <option value="workshop">Workshop</option>
+                </select>
+              </div>
+              
+              <div id="events-grid" class="grid">
+                <!-- Dynamisch gefüllt -->
+              </div>
+            </div>
+
+            <!-- Map -->
+            <div id="map-tab" class="tab-pane">
+              <div id="map" style="height: 600px; border-radius: 12px;"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <p>&copy; 2025 KEAN Initiative · Open Source · CC BY-SA 4.0</p>
+        <p>
+          <a href="#" id="install-pwa">📱 Als App installieren</a> · 
+          <a href="/docs">📖 API Docs</a> · 
+          <a href="https://github.com/kean/spaceship">💻 GitHub</a>
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close">&times;</span>
+      <h2>Login / Registrierung</h2>
+      
+      <div class="tabs">
+        <button class="tab active" data-tab="login">Login</button>
+        <button class="tab" data-tab="register">Registrierung</button>
+      </div>
+      
+      <div id="login-form" class="tab-pane active">
+        <input type="text" id="login-username" placeholder="Unternehmer-ID">
+        <input type="password" id="login-password" placeholder="Passwort">
+        <button id="login-submit" class="btn btn-primary">Login</button>
+      </div>
+      
+      <div id="register-form" class="tab-pane">
+        <input type="text" id="reg-entrepreneur-id" placeholder="Unternehmer-ID">
+        <input type="text" id="reg-company-name" placeholder="Firmenname">
+        <input type="email" id="reg-email" placeholder="E-Mail">
+        <input type="password" id="reg-password" placeholder="Passwort">
+        <button id="register-submit" class="btn btn-primary">Registrieren</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="/static/js/app.js"></script>
+  <script>
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/service-worker.js')
+          .then(reg => console.log('✅ Service Worker registered:', reg.scope))
+          .catch(err => console.error('❌ Service Worker registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
+
+

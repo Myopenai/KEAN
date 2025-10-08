@@ -1,0 +1,68 @@
+{
+  "name": "kean-spaceship",
+  "compatibility_date": "2025-10-08",
+  "pages_build_output_dir": "public",
+  
+  // Static Assets (Web Shell)
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  
+  // Environment Variables
+  "vars": {
+    "API_BASE": "https://kean-api.railway.app",
+    "ENVIRONMENT": "production"
+  },
+  
+  // KV Namespace (für Caching)
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "YOUR_KV_ID",
+      "preview_id": "YOUR_PREVIEW_KV_ID"
+    }
+  ],
+  
+  // D1 Database (optional für Edge-Daten)
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kean-edge-db",
+      "database_id": "YOUR_D1_ID"
+    }
+  ],
+  
+  // Routes
+  "routes": [
+    {
+      "pattern": "kean.example/*",
+      "custom_domain": true
+    }
+  ],
+  
+  // Build Configuration
+  "build": {
+    "command": "npm run build",
+    "cwd": ".",
+    "watch_dirs": ["public"]
+  },
+  
+  // Worker Configuration (optional)
+  "main": "workers/edge-api.js",
+  
+  // Compatibility Flags
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  
+  // Node.js Compatibility
+  "node_compat": true,
+  
+  // Limits
+  "limits": {
+    "cpu_ms": 50
+  }
+}
+
+

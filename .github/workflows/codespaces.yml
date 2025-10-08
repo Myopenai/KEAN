@@ -1,0 +1,145 @@
+name: KEAN Spaceship Pro - Codespaces Deploy
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  PYTHON_VERSION: '3.11'
+  NODE_VERSION: '18'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: kean
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: kean_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r requirements_enhanced.txt
+          pip install pytest pytest-cov httpx
+      
+      - name: Run tests
+        env:
+          DATABASE_URL: postgresql://kean:test_password@localhost:5432/kean_test
+          JWT_SECRET: test_secret_key_12345
+        run: |
+          pytest tests/ -v --cov=api --cov-report=xml
+      
+      - name: Upload coverage
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./coverage.xml
+          flags: unittests
+          name: codecov-umbrella
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      
+      - name: Install linters
+        run: |
+          pip install black flake8 mypy
+      
+      - name: Black format check
+        run: black --check api/ app_streamlit/
+      
+      - name: Flake8 lint
+        run: flake8 api/ --max-line-length=120 --exclude=migrations
+      
+      - name: Type check
+        run: mypy api/ --ignore-missing-imports
+
+  build-mobile:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: kean_mobile_expo/package-lock.json
+      
+      - name: Install Expo CLI
+        run: npm install -g expo-cli
+      
+      - name: Install dependencies
+        working-directory: kean_mobile_expo
+        run: npm ci
+      
+      - name: Build APK
+        working-directory: kean_mobile_expo
+        run: |
+          expo build:android --non-interactive || echo "Expo build skipped (requires account)"
+      
+      - name: Archive APK
+        if: success()
+        uses: actions/upload-artifact@v3
+        with:
+          name: kean-mobile-apk
+          path: kean_mobile_expo/*.apk
+
+  deploy-docs:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+          cname: kean.example.com
+
+  notify:
+    runs-on: ubuntu-latest
+    needs: [test, lint]
+    if: always()
+    
+    steps:
+      - name: Send notification
+        run: |
+          echo "🚀 KEAN Spaceship Pro CI/CD completed!"
+          echo "Tests: ${{ needs.test.result }}"
+          echo "Lint: ${{ needs.lint.result }}"
+
+

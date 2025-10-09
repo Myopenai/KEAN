@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KEAN Live Overlay Demo</title>
+  <link rel="manifest" href="/manifest.json">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    
+    /* Floating Widget */
+    .floating-widget {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      padding: 1.5rem;
+      min-width: 200px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 100;
+    }
+    
+    .floating-widget:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+    }
+    
+    .floating-widget.expanded {
+      width: 450px;
+      height: 600px;
+      bottom: 2rem;
+      right: 2rem;
+    }
+    
+    /* Overlay */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 99;
+    }
+    
+    .overlay-backdrop.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    
+    /* Sliding Panel */
+    .sliding-panel {
+      position: fixed;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 500px;
+      background: white;
+      box-shadow: -5px 0 30px rgba(0,0,0,0.3);
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 101;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .sliding-panel.active {
+      transform: translateX(0);
+    }
+    
+    .panel-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1.5rem;
+    }
+    
+    .panel-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+    
+    .close-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    
+    .close-btn:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      overflow-x: auto;
+    }
+    
+    .tab-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    
+    .tab-btn.active {
+      background: white;
+      color: #667eea;
+    }
+    
+    /* Content Cards */
+    .data-card {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .data-value {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #667eea;
+    }
+    
+    .data-label {
+      color: #666;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+    
+    /* iframe Embedded */
+    iframe {
+      width: 100%;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      background: white;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .badge-success { background: #10b981; color: white; }
+    .badge-warning { background: #f59e0b; color: white; }
+    .badge-danger { background: #ef4444; color: white; }
+    
+    /* Animation */
+    @keyframes slideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Main Content -->
+  <div class="container">
+    <h1 style="color: white; font-size: 3rem; margin-bottom: 1rem;">
+      🌍 KEAN Spaceship
+    </h1>
+    <p style="color: rgba(255,255,255,0.9); font-size: 1.2rem;">
+      Grenzüberschreitende Regionalplattform
+    </p>
+  </div>
+
+  <!-- Floating Mini Widget -->
+  <div class="floating-widget" id="floatingWidget" onclick="openPanel()">
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <div style="font-size: 3rem;">🌤️</div>
+      <div>
+        <div id="mini-temp" style="font-size: 1.5rem; font-weight: 700;">--°C</div>
+        <div id="mini-city" style="font-size: 0.75rem; color: #666;">Kleve</div>
+      </div>
+      <div style="margin-left: auto; color: #999;">→</div>
+    </div>
+    <div id="mini-pegel" style="display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e0e0e0;">
+      <div style="font-size: 0.75rem; color: #666;">Rheinpegel</div>
+      <div style="font-weight: 600;">-- m</div>
+    </div>
+  </div>
+
+  <!-- Overlay Backdrop -->
+  <div class="overlay-backdrop" id="backdrop" onclick="closePanel()"></div>
+
+  <!-- Sliding Panel -->
+  <div class="sliding-panel" id="panel">
+    <div class="panel-header">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="font-size: 1.5rem; font-weight: 700;">
+          🌍 Live-Daten
+        </h2>
+        <button class="close-btn" onclick="closePanel()">✕ Schließen</button>
+      </div>
+      
+      <!-- City Selector -->
+      <div style="display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap;">
+        <button class="tab-btn active" data-city="kleve" onclick="selectCity('kleve')">🇩🇪 Kleve</button>
+        <button class="tab-btn" data-city="emmerich" onclick="selectCity('emmerich')">🇩🇪 Emmerich</button>
+        <button class="tab-btn" data-city="arnhem" onclick="selectCity('arnhem')">🇳🇱 Arnhem</button>
+        <button class="tab-btn" data-city="nijmegen" onclick="selectCity('nijmegen')">🇳🇱 Nijmegen</button>
+      </div>
+      
+      <!-- Content Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="weather" onclick="selectTab('weather')">🌤️ Wetter</button>
+        <button class="tab-btn" data-tab="traffic" onclick="selectTab('traffic')">🚗 Verkehr</button>
+        <button class="tab-btn" data-tab="transit" onclick="selectTab('transit')">🚆 ÖPNV</button>
+        <button class="tab-btn" data-tab="pegel" onclick="selectTab('pegel')" id="pegel-tab" style="display: none;">💧 Pegel</button>
+      </div>
+    </div>
+
+    <div class="panel-content">
+      <!-- Weather Tab -->
+      <div id="tab-weather" class="tab-content">
+        <div class="data-card" id="weather-card">
+          <div style="text-align: center; color: #999;">Lädt Wetterdaten...</div>
+        </div>
+        
+        <!-- Embedded DWD/KNMI -->
+        <div style="margin-top: 1rem;">
+          <h4 style="font-weight: 600; margin-bottom: 0.5rem;">📊 Vorhersage:</h4>
+          <iframe id="weather-iframe" height="300" title="Wetter-Vorhersage"></iframe>
+        </div>
+      </div>
+
+      <!-- Traffic Tab -->
+      <div id="tab-traffic" class="tab-content" style="display: none;">
+        <div class="data-card">
+          <span class="badge badge-success">✅ Verkehr fließt gut</span>
+        </div>
+        
+        <h4 style="font-weight: 600; margin: 1rem 0 0.5rem;">🗺️ Live-Karte:</h4>
+        <iframe id="traffic-iframe" height="400" title="Verkehrskarte"></iframe>
+      </div>
+
+      <!-- Transit Tab -->
+      <div id="tab-transit" class="tab-content" style="display: none;">
+        <h4 style="font-weight: 600; margin-bottom: 0.5rem;">🚆 Abfahrten Live:</h4>
+        <iframe id="transit-iframe" height="400" title="ÖPNV Abfahrten"></iframe>
+      </div>
+
+      <!-- Pegel Tab -->
+      <div id="tab-pegel" class="tab-content" style="display: none;">
+        <div class="data-card" id="pegel-card">
+          <div style="text-align: center; color: #999;">Lädt Pegeldaten...</div>
+        </div>
+        
+        <h4 style="font-weight: 600; margin: 1rem 0 0.5rem;">📈 Verlauf:</h4>
+        <iframe src="https://www.elwis.de/DE/dynamisch/gewaesserkunde/wasserstaende/wasserstaende-node.html" height="300" title="ELWIS Verlauf"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentCity = 'kleve';
+    let currentTab = 'weather';
+    
+    function openPanel() {
+      document.getElementById('backdrop').classList.add('active');
+      document.getElementById('panel').classList.add('active');
+      loadPanelData();
+    }
+    
+    function closePanel() {
+      document.getElementById('backdrop').classList.remove('active');
+      document.getElementById('panel').classList.remove('active');
+    }
+    
+    function selectCity(city) {
+      currentCity = city;
+      
+      // Update city buttons
+      document.querySelectorAll('[data-city]').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.city === city) {
+          btn.classList.add('active');
+        }
+      });
+      
+      // Update mini widget
+      document.getElementById('mini-city').textContent = 
+        city.charAt(0).toUpperCase() + city.slice(1);
+      
+      // Show/hide pegel tab
+      const pegelTab = document.getElementById('pegel-tab');
+      pegelTab.style.display = city === 'emmerich' ? 'block' : 'none';
+      
+      // Reload data
+      loadMiniWidget();
+      loadPanelData();
+    }
+    
+    function selectTab(tab) {
+      currentTab = tab;
+      
+      // Update tab buttons
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.tab === tab) {
+          btn.classList.add('active');
+        }
+      });
+      
+      // Show/hide content
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.style.display = 'none';
+      });
+      document.getElementById(`tab-${tab}`).style.display = 'block';
+    }
+    
+    async function loadMiniWidget() {
+      const coords = {
+        kleve: { lat: 51.7893, lon: 6.1381 },
+        emmerich: { lat: 51.8354, lon: 6.2426 },
+        arnhem: { lat: 51.9851, lon: 5.8987 },
+        nijmegen: { lat: 51.8126, lon: 5.8372 }
+      };
+      
+      try {
+        const coord = coords[currentCity];
+        const response = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${coord.lat}&longitude=${coord.lon}&current_weather=true`
+        );
+        const data = await response.json();
+        const weather = data.current_weather;
+        
+        document.getElementById('mini-temp').textContent = `${weather.temperature}°C`;
+        
+        // Pegel (nur Emmerich)
+        if (currentCity === 'emmerich') {
+          const pegelResp = await fetch(
+            'https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/EMMERICH/W/currentmeasurement.json'
+          );
+          const pegelData = await pegelResp.json();
+          
+          document.getElementById('mini-pegel').style.display = 'block';
+          document.getElementById('mini-pegel').querySelector('div:last-child').textContent = 
+            `${(pegelData.value / 100).toFixed(2)} m`;
+        } else {
+          document.getElementById('mini-pegel').style.display = 'none';
+        }
+      } catch (error) {
+        console.error('Mini widget load failed:', error);
+      }
+    }
+    
+    async function loadPanelData() {
+      const coords = {
+        kleve: { lat: 51.7893, lon: 6.1381 },
+        emmerich: { lat: 51.8354, lon: 6.2426 },
+        arnhem: { lat: 51.9851, lon: 5.8987 },
+        nijmegen: { lat: 51.8126, lon: 5.8372 }
+      };
+      
+      const coord = coords[currentCity];
+      const isDE = ['kleve', 'emmerich'].includes(currentCity);
+      
+      // Weather
+      try {
+        const response = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${coord.lat}&longitude=${coord.lon}&current_weather=true&hourly=precipitation_probability&timezone=Europe/Berlin&forecast_days=1`
+        );
+        const data = await response.json();
+        const weather = data.current_weather;
+        const hourly = data.hourly;
+        
+        const icon = weather.weathercode === 0 ? '☀️' : 
+                     weather.weathercode < 3 ? '⛅' : 
+                     weather.weathercode < 50 ? '☁️' : '🌧️';
+        
+        document.getElementById('weather-card').innerHTML = `
+          <div style="display: flex; align-items: center; gap: 2rem;">
+            <div style="font-size: 5rem;">${icon}</div>
+            <div>
+              <div class="data-value">${weather.temperature}°C</div>
+              <div class="data-label">Wind: ${weather.windspeed} km/h</div>
+              <div class="data-label">Regen: ${hourly.precipitation_probability[0]}%</div>
+            </div>
+          </div>
+        `;
+        
+        // Set iframe
+        document.getElementById('weather-iframe').src = 
+          isDE ? 'https://www.dwd.de/DE/wetter/wetterundklima_vorort/nordrhein-westfalen/kleve/_node.html' 
+               : 'https://www.knmi.nl/nederland-nu/weer/waarschuwingen';
+        
+      } catch (error) {
+        console.error('Weather failed:', error);
+      }
+      
+      // Traffic iframe
+      document.getElementById('traffic-iframe').src = 
+        isDE ? 'https://verkehr.nrw/verkehrslage/karte.html'
+             : 'https://www.anwb.nl/verkeer/verkeersinformatie-live';
+      
+      // Transit iframe
+      document.getElementById('transit-iframe').src = 
+        isDE ? 'https://www.zuginfo.nrw/abfahrten/8000199'  // Kleve Bhf
+             : 'https://www.ns.nl/reisinfo';
+      
+      // Pegel (nur Emmerich)
+      if (currentCity === 'emmerich') {
+        try {
+          const pegelResp = await fetch(
+            'https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/EMMERICH/W/currentmeasurement.json'
+          );
+          const pegelData = await pegelResp.json();
+          
+          const valueCm = pegelData.value;
+          const valueM = (valueCm / 100).toFixed(2);
+          
+          let badge = '';
+          let color = '#667eea';
+          
+          if (valueCm > 750) {
+            badge = '<span class="badge badge-danger">⚠️ Hochwasser-Gefahr</span>';
+            color = '#ef4444';
+          } else if (valueCm > 650) {
+            badge = '<span class="badge badge-warning">Erhöht</span>';
+            color = '#f59e0b';
+          } else if (valueCm < 200) {
+            badge = '<span class="badge" style="background: #3b82f6; color: white;">Niedrigwasser</span>';
+            color = '#3b82f6';
+          } else {
+            badge = '<span class="badge badge-success">Normal</span>';
+          }
+          
+          document.getElementById('pegel-card').innerHTML = `
+            <div class="data-value" style="color: ${color};">${valueM} m</div>
+            <div class="data-label">${valueCm} cm · ${pegelData.trend || 'Stabil'}</div>
+            <div style="margin-top: 1rem;">${badge}</div>
+          `;
+        } catch (error) {
+          console.error('Pegel failed:', error);
+        }
+      }
+    }
+    
+    // Initial load
+    loadMiniWidget();
+    
+    // Auto-refresh every 5 minutes
+    setInterval(() => {
+      loadMiniWidget();
+      if (document.getElementById('panel').classList.contains('active')) {
+        loadPanelData();
+      }
+    }, 300000);
+  </script>
+</body>
+</html>
+
